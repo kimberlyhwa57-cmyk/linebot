@@ -278,7 +278,7 @@ async function handleEvent(event) {
 ────────────────
 馬上試試看，把你明天的第一個行程傳給我吧 😊`;
 
-    return client.pushMessage(userId, { type: 'text', text: welcomeText });
+    return client.replyMessage(event.replyToken, { type: 'text', text: welcomeText });
   }
 
   // ========== 一般訊息處理 ==========
