@@ -230,9 +230,60 @@ const HELP_TEXT = `🤖 行程助理使用說明：
 
 // ========== 處理 LINE 訊息事件 ==========
 async function handleEvent(event) {
+  const userId = event.source.userId;
+
+  // ========== 加好友歡迎訊息 ==========
+  if (event.type === 'follow') {
+    let name = '你';
+    try {
+      const profile = await client.getProfile(userId);
+      name = profile.displayName;
+      const all = loadSchedules();
+      if (!all[userId]) all[userId] = {};
+      all[userId]._lineName = name;
+      saveSchedules(all);
+    } catch (err) {
+      console.error('[Follow] 無法取得名稱:', err.message);
+    }
+
+    const welcomeText = `嗨！${name} 👋 我是你的行程提醒助理！
+
+我可以幫你記錄行程與代辦事項，並在每天早上 8:00 自動提醒你今天的行程 ☀️
+
+────────────────
+📖 使用方式如下
+────────────────
+
+➕ 新增行程（有日期）
+  明天 14:00 開會
+  6/25 09:30 牙醫
+  2026/07/01 下午3點 出差
+
+📝 每日瑣事直接傳到聊天室裡
+  也會在每日早上 8:00 提醒唷！
+  （24 小時內會自動刪除）
+
+🔍 查詢行程
+  查詢 今天
+  查詢 明天
+  查詢 6/25
+
+🗑️ 刪除行程
+  刪除 明天 1
+  刪除 6/25 2
+
+👤 設定早安問候的暱稱
+  我叫 小明 / 叫我 阿花
+
+────────────────
+馬上試試看，把你明天的第一個行程傳給我吧 😊`;
+
+    return client.pushMessage(userId, { type: 'text', text: welcomeText });
+  }
+
+  // ========== 一般訊息處理 ==========
   if (event.type !== 'message' || event.message.type !== 'text') return;
 
-  const userId = event.source.userId;
   const text = event.message.text;
   const parsed = parseMessage(text);
 
