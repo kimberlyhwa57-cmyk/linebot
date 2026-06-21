@@ -246,37 +246,40 @@ async function handleEvent(event) {
       console.error('[Follow] 無法取得名稱:', err.message);
     }
 
-    const welcomeText = `嗨！${name} 👋 我是你的行程提醒助理！
+    const welcomeText = `哇！${name} 你來啦！👋🎉
+我是你的隨身行程小助理，叫我小幫手就好 😄
 
-我可以幫你記錄行程與代辦事項，並在每天早上 8:00 自動提醒你今天的行程 ☀️
+從今天起，再也不怕忘東忘西啦！
+把行程和代辦事項丟給我，每天早上 8:00 我會準時叫你起床（不是啦）提醒你今天要做什麼 ☀️
 
-────────────────
-📖 使用方式如下
-────────────────
+✨ 超簡單！直接傳訊息給我就好 ✨
 
-➕ 新增行程（有日期）
+📅 有日期的行程這樣傳：
   明天 14:00 開會
-  6/25 09:30 牙醫
-  2026/07/01 下午3點 出差
+  6/25 09:30 看牙醫
+  下午3點 出發去機場
+  → 當天早上 8:00 我會提醒你！
 
-📝 每日瑣事直接傳到聊天室裡
-  也會在每日早上 8:00 提醒唷！
-  （24 小時內會自動刪除）
+📝 今天的瑣事這樣傳：
+  買牛奶
+  回覆老闆訊息
+  → 不用加日期，24小時後自動刪除，清爽不囤積 🧹
 
-🔍 查詢行程
+🔍 想查行程？這樣問我：
   查詢 今天
   查詢 明天
   查詢 6/25
 
-🗑️ 刪除行程
+🗑️ 想刪掉某筆？這樣說：
   刪除 明天 1
-  刪除 6/25 2
 
-👤 設定早安問候的暱稱
-  我叫 小明 / 叫我 阿花
+👤 想讓我叫你的名字？
+  我叫 小明  或  叫我 阿花
+  這樣早安訊息就會專屬於你 💌
 
 ────────────────
-馬上試試看，把你明天的第一個行程傳給我吧 😊`;
+好了不廢話了 😂
+快把你的第一個行程傳給我試試看吧！`;
 
     return client.replyMessage(event.replyToken, { type: 'text', text: welcomeText });
   }
@@ -301,7 +304,14 @@ async function handleEvent(event) {
 
   } else if (parsed.action === 'add') {
     addSchedule(userId, parsed.date, parsed.time, parsed.task);
-    replyText = `收到！\n代辦事項會在 24 小時內自動刪除 🗑️`;
+    // 判斷使用者是否有輸入日期（有日期=行事曆，無日期=代辦事項）
+    const originalText = event.message.text.trim();
+    const hasDate = /今天|明天|後天/.test(originalText) || /\d{1,4}[\/\-]\d{1,2}/.test(originalText);
+    if (hasDate) {
+      replyText = `收到！📅\n將會在當日早上 8:00 提醒您！⏰`;
+    } else {
+      replyText = `收到！📝\n代辦事項將在 24 小時內刪除\n記得執行唷～ 💪`;
+    }
 
   } else if (parsed.action === 'query') {
     if (!parsed.date) {
