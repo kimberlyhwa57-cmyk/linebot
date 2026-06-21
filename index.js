@@ -305,8 +305,7 @@ async function handleEvent(event) {
   } else if (parsed.action === 'add') {
     addSchedule(userId, parsed.date, parsed.time, parsed.task);
     // 判斷使用者是否有輸入日期（有日期=行事曆，無日期=代辦事項）
-    const originalText = event.message.text.trim();
-    const hasDate = /今天|明天|後天/.test(originalText) || /\d{1,4}[\/\-]\d{1,2}/.test(originalText);
+    const hasDate = parsed.date !== getTomorrow() || /今天|明天|後天/.test(event.message.text.trim()) || /\d{1,4}[\/\-]\d{1,2}/.test(event.message.text.trim());
     if (hasDate) {
       replyText = `收到！📅\n將會在當日早上 8:00 提醒您！⏰`;
     } else {
